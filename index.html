@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時態煉金坊：親手調製你的英文時態！</title>
+    <style>
+        /* --- 全局樣式 & 字體 --- */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Roboto:ital,wght@0,400;0,700;1,400&display=swap');
+
+        :root {
+            --primary-color: #2E86C1;
+            --secondary-color: #5D6D7E;
+            --accent-color: #F39C12;
+            --success-color: #4CAF50;
+            --danger-color: #E74C3C;
+            --bg-light: #f9f9f9;
+            --border-color: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Roboto', 'Noto Sans TC', sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- 主容器 & 標題 --- */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        main {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        /* --- 卡片式佈局 --- */
+        .card {
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        /* --- 控制器區域 --- */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        @media (min-width: 600px) {
+            .controls-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        /* 時間滑塊 */
+        .slider-container {
+            position: relative;
+        }
+        
+        #timeSlider {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 8px;
+            background: #ddd;
+            border-radius: 5px;
+            outline: none;
+            margin-top: 10px;
+        }
+
+        #timeSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--primary-color);
+            cursor: pointer;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            padding: 0 5px;
+            margin-top: 5px;
+        }
+
+        /* 動作體貌複選框 */
+        .aspect-options .checkbox-label {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .aspect-options .checkbox-label:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(46, 134, 193, 0.2);
+        }
+        
+        .aspect-options input[type="checkbox"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+        }
+
+        /* --- 時間線畫布 --- */
+        #timelineCanvas {
+            width: 100%;
+            height: 100px;
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* --- 結果顯示區域 --- */
+        #resultCard {
+            border-left: 5px solid var(--success-color);
+        }
+        
+        #resultCard.error {
+            border-left-color: var(--danger-color);
+        }
+        
+        #resultCard h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.6rem;
+        }
+
+        .info-group {
+            margin-bottom: 15px;
+        }
+
+        .info-group h4 {
+            margin: 0 0 5px 0;
+            color: var(--secondary-color);
+        }
+
+        .info-group pre, .info-group p {
+            background-color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 0;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+            border: 1px solid #eee;
+        }
+
+        .info-group p {
+            font-style: italic;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .message-box {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .message-box.warning { background-color: var(--accent-color); }
+        .message-box.error { background-color: var(--danger-color); }
+        
+        /* --- 頁腳 --- */
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>時態煉金坊 🧙</h1>
+            <p>親手調製你的英文時態！ (Tense Alchemy: Craft Your Own English Tense!)</p>
+        </header>
+
+        <main>
+            <!-- 控制器 -->
+            <div class="card">
+                <h2>煉金配方 (Your Formula)</h2>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label for="timeSlider">1. 設定時間基準 (Set the Time)</label>
+                        <div class="slider-container">
+                            <input type="range" id="timeSlider" min="-1" max="1" value="0" step="1">
+                            <div class="slider-labels">
+                                <span>過去 (Past)</span>
+                                <span>現在 (Now)</span>
+                                <span>未來 (Future)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="control-group aspect-options">
+                        <label>2. 定義動作狀態 (Define the Action)</label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="isSimple" checked> 瞬間 / 單次動作 (Simple)
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="isContinuous"> 正在進行的過程 (Continuous)
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="isPerfect"> 在參考點前「已完成」(Perfect)
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 時間線 -->
+            <div class="card">
+                <h2>時間流 (The Timeline)</h2>
+                <canvas id="timelineCanvas"></canvas>
+            </div>
+
+            <!-- 結果 -->
+            <div id="resultCard" class="card">
+                <div id="resultContent">
+                    <!-- JS 會動態填入內容 -->
+                </div>
+                <div id="messageArea">
+                    <!-- JS 會動態填入提示訊息 -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        <p>Based on the "Embodied Learning" principle. Designed to make tenses intuitive.</p>
+    </footer>
+
+    <script>
+    // --- 1. 資料庫 (Database) ---
+    const tenseData = {
+        "Present Simple": { time: "Present", aspect: "Simple", cn_name: "現在簡單式", usage: "• 事實・習慣・永恆真理\n• 不變真理: Water boils at 100°C.\n• 習慣動作: She plays tennis every week.", structure: "+ S + V/V-s\n− S + do/does not + V\n? Do/Does + S + V...?", example: "He lives in Taipei." },
+        "Present Continuous": { time: "Present", aspect: "Continuous", cn_name: "現在進行式", usage: "• 此刻正在做・暫時狀況\n• 此刻進行: I’m studying now.\n• 暫時情況: He’s staying with friends this week.", structure: "+ S + am/is/are + V-ing\n− S + am/is/are not + V-ing\n? Am/Is/Are + S + V-ing...?", example: "Look! The cat is climbing the tree." },
+        "Present Perfect": { time: "Present", aspect: "Perfect", cn_name: "現在完成式", usage: "• 過去影響現在・經驗・持續 (Past→NOW)\n• 已完成，影響現在: I’ve finished my homework. (結果: 我現在有空了)\n• 人生經驗: Have you ever been to Japan?", structure: "+ S + have/has + Vpp\n− S + have/has not + Vpp\n? Have/Has + S + Vpp...?", example: "I have finished my homework." },
+        "Present Perfect Continuous": { time: "Present", aspect: "Perfect Continuous", cn_name: "現在完成進行式", usage: "• 一直持續到現在・強調過程 (Past ~~~> NOW)\n• 持續進行到現在: She’s been studying for 5 hours.\n• 解釋現在狀態: You look tired. Have you been running?", structure: "+ S + have/has been + V-ing\n− S + have/has not been + V-ing\n? Have/Has + S + been V-ing...?", example: "She has been studying for 5 hours." },
+        "Past Simple": { time: "Past", aspect: "Simple", cn_name: "過去簡單式", usage: "• 過去某時發生+結束\n• 過去某時發生: I watched a movie yesterday.\n• 故事敘述: Once upon a time...", structure: "+ S + V-ed / 不規則動詞\n− S + did not (didn't) + V\n? Did + S + V...?", example: "I watched a movie yesterday." },
+        "Past Continuous": { time: "Past", aspect: "Continuous", cn_name: "過去進行式", usage: "• 過去某時正在做\n• 背景 + 突發: The phone rang when I was showering.\n• 同時進行: I was cooking while she was reading.", structure: "+ S + was/were + V-ing\n− S + was/were not + V-ing\n? Was/Were + S + V-ing...?", example: "At 8 pm last night, I was studying." },
+        "Past Perfect": { time: "Past", aspect: "Perfect", cn_name: "過去完成式", usage: "• 過去的過去 (先發生的) (Past(先)→Past(後))\n• 兩件過去事, 先發生的用 had done: I had finished homework before Mom came home.", structure: "+ S + had + Vpp\n− S + had not + Vpp\n? Had + S + Vpp...?", example: "The train had left when we arrived." },
+        "Past Perfect Continuous": { time: "Past", aspect: "Perfect Continuous", cn_name: "過去完成進行式", usage: "• 到過去某時一直在做 (Past(早)~~~>Past(晚))\n• 解釋過去狀況原因: He was tired because he’d been running.", structure: "+ S + had been + V-ing\n− S + had not been + V-ing\n? Had + S + been V-ing...?", example: "He was tired because he had been running." },
+        "Future Simple": { time: "Future", aspect: "Simple", cn_name: "未來簡單式", usage: "• 將要發生的事\n• will (臨時決定・承諾・預測): I’ll get some water.\n• be going to (計畫好・有跡象): It’s going to rain.", structure: "+ S + will/be going to + V\n− S + will not/be not going to + V\n? Will/Be + S + (going to) V...?", example: "I will call you tomorrow." },
+        "Future Continuous": { time: "Future", aspect: "Continuous", cn_name: "未來進行式", usage: "• 未來某時正在做\n• At 8 pm tomorrow, I’ll be studying.\n• 禮貌詢問計畫: What will you be doing this weekend?", structure: "+ S + will be + V-ing\n− S + will not be + V-ing\n? Will + S + be V-ing...?", example: "This time tomorrow, I will be flying to Japan." },
+        "Future Perfect": { time: "Future", aspect: "Perfect", cn_name: "未來完成式", usage: "• 到未來某時已完成 (NOW→Future(完成))\n• By 10 o’clock, I’ll have finished the report.", structure: "+ S + will have + Vpp\n− S + will not have + Vpp\n? Will + S + have Vpp...?", example: "By next year, I will have graduated." },
+        "Future Perfect Continuous": { time: "Future", aspect: "Perfect Continuous", cn_name: "未來完成進行式", usage: "• 到未來某時已持續多久 (NOW~~~>Future)\n• By next year, he’ll have been teaching for 10 years.", structure: "+ S + will have been + V-ing\n− S + will not have been + V-ing\n? Will + S + have been V-ing...?", example: "By 2030, I will have been living here for 20 years." },
+    };
+
+    const tenseLookup = {};
+    for (const key in tenseData) {
+        const v = tenseData[key];
+        tenseLookup[`${v.time}-${v.aspect}`] = key;
+    }
+
+    // --- 2. 獲取 HTML 元素 (DOM Elements) ---
+    const timeSlider = document.getElementById('timeSlider');
+    const isSimple = document.getElementById('isSimple');
+    const isContinuous = document.getElementById('isContinuous');
+    const isPerfect = document.getElementById('isPerfect');
+    const canvas = document.getElementById('timelineCanvas');
+    const ctx = canvas.getContext('2d');
+    const resultCard = document.getElementById('resultCard');
+    const resultContent = document.getElementById('resultContent');
+    const messageArea = document.getElementById('messageArea');
+
+    // --- 3. 繪圖函式庫 (Drawing Library) ---
+    function drawTimeline(timeStr, aspectStr) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        const width = canvas.width / dpr;
+        const height = canvas.height / dpr;
+        const centerY = height / 2;
+
+        // 清空畫布
+        ctx.clearRect(0, 0, width, height);
+
+        // 繪製基礎時間線
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(width * 0.05, centerY);
+        ctx.lineTo(width * 0.95, centerY);
+        ctx.stroke();
+
+        // 繪製箭頭
+        ctx.beginPath();
+        ctx.moveTo(width * 0.95, centerY);
+        ctx.lineTo(width * 0.95 - 10, centerY - 5);
+        ctx.moveTo(width * 0.95, centerY);
+        ctx.lineTo(width * 0.95 - 10, centerY + 5);
+        ctx.stroke();
+
+        // 繪製時間標籤
+        const timePoints = { Past: width * 0.25, Present: width * 0.5, Future: width * 0.75 };
+        ['Past', 'Present', 'Future'].forEach(t => {
+            ctx.fillStyle = (t === timeStr) ? (t === 'Present' ? 'red' : (t === 'Past' ? 'blue' : 'green')) : 'grey';
+            ctx.font = (t === timeStr) ? 'bold 14px sans-serif' : '14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(t, timePoints[t], centerY + 25);
+        });
+
+        const refX = timePoints[timeStr];
+
+        // 根據體貌繪製動作
+        if (aspectStr === "Simple") {
+            ctx.fillStyle = '#2980B9';
+            ctx.beginPath();
+            ctx.arc(refX, centerY, 8, 0, 2 * Math.PI);
+            ctx.fill();
+        } else if (aspectStr === "Continuous") {
+            ctx.strokeStyle = '#27AE60';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let i = 0; i <= 50; i++) {
+                const x = refX - 25 + i;
+                const y = centerY + 5 * Math.sin(i * 0.5);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        } else if (aspectStr === "Perfect") {
+            const actionX = refX - width * 0.2;
+            ctx.strokeStyle = '#8E44AD';
+            ctx.lineWidth = 3;
+            // 畫 'X'
+            ctx.beginPath();
+            ctx.moveTo(actionX - 6, centerY - 6);
+            ctx.lineTo(actionX + 6, centerY + 6);
+            ctx.moveTo(actionX - 6, centerY + 6);
+            ctx.lineTo(actionX + 6, centerY - 6);
+            ctx.stroke();
+            // 畫箭頭
+            ctx.beginPath();
+            ctx.moveTo(actionX + 10, centerY - 8);
+            ctx.lineTo(refX - 10, centerY - 8);
+            ctx.lineTo(refX - 20, centerY - 13);
+            ctx.moveTo(refX - 10, centerY - 8);
+            ctx.lineTo(refX - 20, centerY - 3);
+            ctx.stroke();
+            // 畫參考點
+            ctx.strokeStyle = 'red';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(refX, centerY, 6, 0, 2 * Math.PI);
+            ctx.stroke();
+        } else if (aspectStr === "Perfect Continuous") {
+            const startX = refX - width * 0.2;
+            ctx.strokeStyle = '#D35400';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let i = 0; i <= (refX - startX); i++) {
+                const x = startX + i;
+                const y = centerY + 4 * Math.sin(i * 0.2);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            // 畫參考點
+             ctx.strokeStyle = 'red';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(refX, centerY, 6, 0, 2 * Math.PI);
+            ctx.stroke();
+        }
+    }
+
+    // --- 4. 主互動邏輯 (Main Interaction Logic) ---
+    function update() {
+        // 獲取使用者輸入
+        const timeVal = timeSlider.value;
+        const timeMap = { "-1": "Past", "0": "Present", "1": "Future" };
+        const timeStr = timeMap[timeVal];
+
+        const simple = isSimple.checked;
+        const continuous = isContinuous.checked;
+        const perfect = isPerfect.checked;
+
+        // 推斷體貌
+        let aspectStr = "Unknown";
+        if (perfect && continuous) aspectStr = "Perfect Continuous";
+        else if (perfect) aspectStr = "Perfect";
+        else if (continuous) aspectStr = "Continuous";
+        else if (simple) aspectStr = "Simple";
+
+        // 處理無效/衝突組合，並顯示提示
+        messageArea.innerHTML = '';
+        if (!simple && !continuous && !perfect) {
+            messageArea.innerHTML = `<div class="message-box error">🤔 請至少為動作選擇一種狀態！</div>`;
+        } else if (simple && (continuous || perfect)) {
+            messageArea.innerHTML = `<div class="message-box warning">🤔 提示：一個動作通常不既是「瞬間」又是「持續」或「完成」的。請嘗試取消「瞬間/單次動作」來探索更多組合。</div>`;
+            aspectStr = "Simple";
+        }
+        
+        // 繪製時間線
+        drawTimeline(timeStr, aspectStr);
+
+        // 查找時態並更新結果卡片
+        const tenseKey = tenseLookup[`${timeStr}-${aspectStr}`];
+        if (tenseKey && tenseData[tenseKey]) {
+            const data = tenseData[tenseKey];
+            resultCard.classList.remove('error');
+            resultContent.innerHTML = `
+                <h3>${data.cn_name} (${data.key})</h3>
+                <div class="info-group">
+                    <h4>📘 使用時機 (Usage):</h4>
+                    <pre>${data.usage}</pre>
+                </div>
+                <div class="info-group">
+                    <h4>🛠️ 句型結構 (Structure):</h4>
+                    <pre>${data.structure}</pre>
+                </div>
+                <div class="info-group">
+                    <h4>📝 範例句子 (Example):</h4>
+                    <p>${data.example}</p>
+                </div>
+            `;
+        } else {
+            resultCard.classList.add('error');
+            resultContent.innerHTML = `
+                <h3>煉成失敗...</h3>
+                <p>這個配方似乎無法煉成一個標準的英文時態。請檢查你的選擇，看看是否選了衝突的選項？</p>
+            `;
+        }
+    }
+
+    // --- 5. 綁定事件監聽器 (Event Listeners) ---
+    [timeSlider, isSimple, isContinuous, isPerfect].forEach(el => {
+        el.addEventListener('input', update);
+    });
+
+    // 初始載入
+    window.addEventListener('load', update);
+    window.addEventListener('resize', update); // 視窗大小改變時重繪
+
+    </script>
+</body>
+</html>
